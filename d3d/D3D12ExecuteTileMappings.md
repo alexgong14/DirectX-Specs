@@ -649,17 +649,19 @@ A `NO_OPERATION` token consumes one eight-DWORD token and performs no mapping.
 A linear token maps a linear range of tiles in a reserved resource to tiles in
 a tile pool.
 
-`SubresourceBaseOffsetInTiles` is the starting tile in the selected
-subresource, and `TileCount` is the number of tiles. For texture subresources,
-tiles proceed in XYZ typewriter order: X first, then Y, then Z. A mapping that
-reaches the end of a subresource continues at the first tile of the next
-subresource, crossing mips and array slices. The mapping must not extend past
-the last tile of the resource.
+`SubresourceBaseOffsetInTiles` is the starting tile, counted from the first
+tile of the selected subresource, and `TileCount` is the number of tiles. For
+texture subresources, tiles proceed in XYZ typewriter order: X first, then Y,
+then Z. A mapping that reaches the end of a subresource continues at the first
+tile of the next subresource, crossing mips and array slices. The starting
+offset can also be at or past the end of the selected subresource: if it has 16
+tiles, offset 16 is the first tile of the next subresource. The mapping must
+not extend past the last tile of the resource.
 
 Linear tokens support packed mips. The packed mips of an array slice form one
 range of tiles that follows the slice's standard mips. Selecting any packed mip
-of the slice selects this range, and `SubresourceBaseOffsetInTiles` is the
-offset in the range.
+of the slice selects this range, and `SubresourceBaseOffsetInTiles` is counted
+from the first tile of the range and can also be at or past its end.
 
 ### Box mapping tokens
 
@@ -741,7 +743,7 @@ address.
 
 | Code | Name | Meaning |
 |---|---|---|
-| 128 | `OUT_OF_RESOURCE_BOUNDS` | A linear mapping exceeds the destination resource, or a box exceeds the destination subresource dimensions or array slices. |
+| 128 | `OUT_OF_RESOURCE_BOUNDS` | A linear mapping exceeds the destination resource, or a box exceeds the destination subresource dimensions or array slices or has a nonzero `Z` on a non-3D texture. |
 | 129 | `OUT_OF_TILEPOOL_BOUNDS` | A mapping selects a tile beyond the tile pool. |
 | 130 | `UNEXPECTED_END_OF_BUFFER` | The effective argument length ends in the middle of a token. |
 | 131 | `INVALID_TOKEN` | A token cannot be decoded or has an invalid token type. |
